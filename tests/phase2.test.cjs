@@ -1181,3 +1181,23 @@ test('the NOREL case back in 3D, from the drawings (v4.64.2): closed, engraved, 
   assert.ok(/backBottom-\.02/.test(bundle.replace(/\s/g, '')) || /-\.02\)/.test(bundle), 'the bundle carries the back\'s centre');
   assert.ok(/NOREL shield/.test(bundle), 'the bundle draws the shield on the back');
 });
+
+test('numerals that follow the curve with the lower ones upright (v4.65.0)', () => {
+  assert.match(source, /const APP_VERSION = "4\.65\.\d+";|const APP_VERSION = "(4\.(6[6-9]|[7-9]\d)|[5-9])\./);
+  // a fifth direction, after Follow the curve, with its Arabic
+  assert.match(source, /\[\["curve","Follow the curve"\],\["curveUp","Curve, lower upright"\]\]/);
+  assert.match(source, /"Curve, lower upright":"منحنية، السفلية معتدلة"/);
+  // what it stores: the curve, with the lower figures turned; and read back as itself
+  const ctx = {}; new Function('ctx', chunk('const numDirOf = n =>', '/* Everything on the dial cut the one way') + '; ctx.numDirOf = numDirOf; ctx.numDirSet = numDirSet;')(ctx);
+  const st = { numerals: {} };
+  ctx.numDirSet(st, 'curveUp'); assert.deepEqual({ ...st.numerals }, { orient: 'radial', arc: true, flipLower: true }); assert.equal(ctx.numDirOf(st.numerals), 'curveUp');
+  ctx.numDirSet(st, 'curve'); assert.equal(st.numerals.flipLower, false); assert.equal(ctx.numDirOf(st.numerals), 'curve');
+  ctx.numDirSet(st, 'radialUp'); assert.equal(ctx.numDirOf(st.numerals), 'radialUp');
+  // the arc run the other way in the lower half, only where asked
+  const arc = new Function(chunk('function arcPath(r, aMid, span, ccw){', '/* One numeral drawn in the face itself') + '; return { arcPath, numArcUp };')
+    .call(null);
+  assert.equal(arc.numArcUp({ flipLower: true }, 180), true); assert.equal(arc.numArcUp({ flipLower: true }, 90), false); assert.equal(arc.numArcUp({ flipLower: true }, 0), false); assert.equal(arc.numArcUp({}, 180), false);
+  assert.equal(source.split('arcPath(nm.radius, a, 120, numArcUp(nm, a))').length - 1, 2, 'the piece and the printed figure both');
+  // the full editor offers the turn on the curve too
+  assert.match(source, /\.\.\.\(S\.numerals\.orient === "radial" \? \[CK\("numerals\.flipLower","Lower figures read upright"\)\] : \[\]\),/);
+});

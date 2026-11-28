@@ -200,6 +200,15 @@ stored in a design file do not change. In the full editor at laptop widths
 the toolbar sits tighter, and on a narrower window it takes a second row
 rather than pushing Share and Export off the screen.
 
+## Follow the curve, lower figures upright (v4.65.0)
+
+Markers, Size, Direction has a fifth choice: **Curve, lower upright**. The
+figures bend along the dial's curve as with Follow the curve, but those in
+the lower half (from just past 3 to just before 9) are set along the arc
+the other way, so they read upright rather than upside down. In the full
+editor, "Lower figures read upright" now works with the curved figures too.
+Designs saved before draw as they did.
+
 ## The NOREL case back, from the drawings (v4.64.2)
 
 The 3D view's NOREL now has its case back, as Blue Creations' drawings of
